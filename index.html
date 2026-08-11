@@ -323,124 +323,259 @@
 </div>
 
 <script>
-/* ─── 1. SEQUENTIAL REVEAL ─── */
-document.querySelectorAll('.anim').forEach(el => {
-  setTimeout(() => {
+(function () {
+  'use strict';
+
+  const REVEAL_FALLBACK_MS = 4000;
+
+  function logError(context, error) {
+    console.error('[invitation] ' + context + ':', error);
+  }
+
+  /* Runs a feature in isolation so a failure in one never prevents the others. */
+  function runFeature(name, fn) {
+    try {
+      fn();
+    } catch (error) {
+      logError(name, error);
+    }
+  }
+
+  function requireElement(id) {
+    const el = document.getElementById(id);
+    if (!el) throw new Error('Missing required element #' + id);
+    return el;
+  }
+
+  function parseDelay(el, fallback) {
+    const raw = el.dataset.delay;
+    const delay = Number(raw);
+    if (!Number.isFinite(delay) || delay < 0) {
+      logError('delay', new Error('Invalid data-delay "' + raw + '" on ' + describe(el) + ', using ' + fallback + 'ms'));
+      return fallback;
+    }
+    return delay;
+  }
+
+  function describe(el) {
+    return el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).trim().split(/\s+/).join('.') : '');
+  }
+
+  function reveal(el) {
     el.style.opacity = '1';
     el.style.transform = 'translateY(0)';
-  }, el.dataset.delay);
-});
+  }
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if(entry.isIntersecting) {
-            setTimeout(() => {
-                entry.target.classList.add('visible');
-            }, entry.target.dataset.delay - 1400);
-        }
-    });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.detail-row').forEach(row => observer.observe(row));
-
-/* ─── 2. NAME TYPING ─── */
-function typeLetters(elId, text, baseDelay) {
-  const el = document.getElementById(elId);
-  text.split('').forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.textContent = ch === ' ' ? '\u00A0' : ch;
-    s.style.opacity = '0';
-    s.style.display = 'inline-block';
-    s.style.transform = 'translateY(10px)';
-    s.style.transition = 'all 0.4s ease';
-    el.appendChild(s);
-    setTimeout(() => { 
-        s.style.opacity = '1'; 
-        s.style.transform = 'translateY(0)';
-    }, baseDelay + i * 80);
+  window.addEventListener('error', (event) => {
+    logError('uncaught error', event.error || event.message);
   });
-}
-typeLetters('name1', 'Ashwin', 800);
-typeLetters('name2', 'Vathchala', 1200);
+  window.addEventListener('unhandledrejection', (event) => {
+    logError('unhandled rejection', event.reason);
+  });
 
-/* ─── 3. COUNTDOWN ─── */
-const weddingDate = new Date("July 12, 2026 10:30:00").getTime();
-function updateTimer() {
-    const now = new Date().getTime();
-    const dist = weddingDate - now;
-    if (dist < 0) return;
-    document.getElementById("days").innerText = Math.floor(dist / 86400000).toString().padStart(2, '0');
-    document.getElementById("hours").innerText = Math.floor((dist % 86400000) / 3600000).toString().padStart(2, '0');
-    document.getElementById("minutes").innerText = Math.floor((dist % 3600000) / 60000).toString().padStart(2, '0');
-    document.getElementById("seconds").innerText = Math.floor((dist % 60000) / 1000).toString().padStart(2, '0');
-}
-setInterval(updateTimer, 1000);
-updateTimer();
+  /* ─── 0. VISIBILITY SAFETY NET ───
+     Animations start elements at opacity 0, so a scripting failure would leave the
+     invitation blank. This reveals anything still hidden once the timed reveals
+     should have finished. */
+  let rowObserverActive = false;
+  setTimeout(() => {
+    runFeature('visibility safety net', () => {
+      document.querySelectorAll('.anim').forEach(reveal);
+      if (!rowObserverActive) {
+        document.querySelectorAll('.detail-row').forEach(row => row.classList.add('visible'));
+      }
+    });
+  }, REVEAL_FALLBACK_MS);
 
-/* ─── 4. FLOATING LEAVES & HEARTS (CANVAS) ─── */
-const canvas = document.getElementById('petal-canvas');
-const ctx = canvas.getContext('2d');
-let W = canvas.width = window.innerWidth;
-let H = canvas.height = window.innerHeight;
+  /* ─── 1. SEQUENTIAL REVEAL ─── */
+  runFeature('sequential reveal', () => {
+    document.querySelectorAll('.anim').forEach(el => {
+      setTimeout(() => runFeature('reveal ' + describe(el), () => reveal(el)), parseDelay(el, 0));
+    });
+  });
 
-const leafColors = ['#4a634a', '#2d5a27', '#a3bfa3', '#b8965a'];
-const heartColors = ['rgba(212, 76, 76, 0.2)', 'rgba(184, 150, 90, 0.2)'];
+  runFeature('detail row reveal', () => {
+    const rows = document.querySelectorAll('.detail-row');
+    if (!rows.length) throw new Error('No .detail-row elements found');
 
-class Element {
-  constructor(type) {
-    this.type = type; // 'leaf' or 'heart'
-    this.init();
-  }
-  init() {
-    this.x = Math.random() * W;
-    this.y = -50;
-    this.r = this.type === 'leaf' ? (2 + Math.random() * 4) : (3 + Math.random() * 3);
-    this.dy = 0.6 + Math.random() * 1.2;
-    this.dx = (Math.random() - 0.5) * 1.5;
-    this.color = this.type === 'leaf' ? leafColors[Math.floor(Math.random() * leafColors.length)] : heartColors[Math.floor(Math.random() * heartColors.length)];
-    this.angle = Math.random() * 360;
-    this.rotationSpeed = (Math.random() - 0.5) * 2;
-  }
-  update() {
-    this.y += this.dy;
-    this.x += this.dx;
-    this.angle += this.rotationSpeed;
-    if (this.y > H + 50) this.init();
-  }
-  draw() {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle * Math.PI / 180);
-    ctx.globalAlpha = 0.4;
-    ctx.fillStyle = this.color;
-    
-    if (this.type === 'leaf') {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, this.r, this.r * 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Draw Heart shape
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-this.r, -this.r, -this.r * 2, this.r / 2, 0, this.r * 2);
-      ctx.bezierCurveTo(this.r * 2, this.r / 2, this.r, -this.r, 0, 0);
-      ctx.fill();
+    if (typeof IntersectionObserver !== 'function') {
+      logError('detail row reveal', new Error('IntersectionObserver unsupported; revealing rows immediately'));
+      rows.forEach(row => row.classList.add('visible'));
+      return;
     }
-    ctx.restore();
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target;
+        observer.unobserve(target);
+        const delay = Math.max(0, parseDelay(target, 1400) - 1400);
+        setTimeout(() => {
+          runFeature('reveal ' + describe(target), () => target.classList.add('visible'));
+        }, delay);
+      });
+    }, { threshold: 0.1 });
+
+    rows.forEach(row => observer.observe(row));
+    rowObserverActive = true;
+  });
+
+  /* ─── 2. NAME TYPING ─── */
+  function typeLetters(elId, text, baseDelay) {
+    const el = requireElement(elId);
+    /* Ensure the name is present even if the per-letter animation cannot run. */
+    el.textContent = '';
+    text.split('').forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.textContent = ch === ' ' ? '\u00A0' : ch;
+      s.style.opacity = '0';
+      s.style.display = 'inline-block';
+      s.style.transform = 'translateY(10px)';
+      s.style.transition = 'all 0.4s ease';
+      el.appendChild(s);
+      setTimeout(() => {
+        s.style.opacity = '1';
+        s.style.transform = 'translateY(0)';
+      }, baseDelay + i * 80);
+    });
   }
-}
 
-const items = [];
-for(let i=0; i<20; i++) items.push(new Element('leaf'));
-for(let i=0; i<10; i++) items.push(new Element('heart'));
+  runFeature('name typing (name1)', () => typeLetters('name1', 'Ashwin', 800));
+  runFeature('name typing (name2)', () => typeLetters('name2', 'Vathchala', 1200));
 
-function loop() {
-  ctx.clearRect(0,0,W,H);
-  items.forEach(item => { item.update(); item.draw(); });
-  requestAnimationFrame(loop);
-}
-loop();
-window.onresize = () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; };
+  /* ─── 3. COUNTDOWN ─── */
+  runFeature('countdown', () => {
+    const weddingDate = new Date('2026-07-12T10:30:00').getTime();
+    if (!Number.isFinite(weddingDate)) {
+      throw new Error('Could not parse the wedding date');
+    }
+
+    const boxes = {
+      days: requireElement('days'),
+      hours: requireElement('hours'),
+      minutes: requireElement('minutes'),
+      seconds: requireElement('seconds')
+    };
+
+    function render(days, hours, minutes, seconds) {
+      boxes.days.textContent = String(days).padStart(2, '0');
+      boxes.hours.textContent = String(hours).padStart(2, '0');
+      boxes.minutes.textContent = String(minutes).padStart(2, '0');
+      boxes.seconds.textContent = String(seconds).padStart(2, '0');
+    }
+
+    let timerId = null;
+    function updateTimer() {
+      try {
+        const dist = weddingDate - Date.now();
+        if (dist <= 0) {
+          render(0, 0, 0, 0);
+          if (timerId !== null) clearInterval(timerId);
+          return;
+        }
+        render(
+          Math.floor(dist / 86400000),
+          Math.floor((dist % 86400000) / 3600000),
+          Math.floor((dist % 3600000) / 60000),
+          Math.floor((dist % 60000) / 1000)
+        );
+      } catch (error) {
+        if (timerId !== null) clearInterval(timerId);
+        logError('countdown tick', error);
+      }
+    }
+
+    updateTimer();
+    timerId = setInterval(updateTimer, 1000);
+  });
+
+  /* ─── 4. FLOATING LEAVES & HEARTS (CANVAS) ─── */
+  runFeature('petal canvas', () => {
+    const canvas = requireElement('petal-canvas');
+    if (typeof canvas.getContext !== 'function') {
+      throw new Error('#petal-canvas is not a <canvas> element');
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('2D canvas context unavailable; skipping decorative animation');
+    }
+
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    const leafColors = ['#4a634a', '#2d5a27', '#a3bfa3', '#b8965a'];
+    const heartColors = ['rgba(212, 76, 76, 0.2)', 'rgba(184, 150, 90, 0.2)'];
+
+    class Petal {
+      constructor(type) {
+        this.type = type; // 'leaf' or 'heart'
+        this.init();
+      }
+      init() {
+        this.x = Math.random() * W;
+        this.y = -50;
+        this.r = this.type === 'leaf' ? (2 + Math.random() * 4) : (3 + Math.random() * 3);
+        this.dy = 0.6 + Math.random() * 1.2;
+        this.dx = (Math.random() - 0.5) * 1.5;
+        this.color = this.type === 'leaf' ? leafColors[Math.floor(Math.random() * leafColors.length)] : heartColors[Math.floor(Math.random() * heartColors.length)];
+        this.angle = Math.random() * 360;
+        this.rotationSpeed = (Math.random() - 0.5) * 2;
+      }
+      update() {
+        this.y += this.dy;
+        this.x += this.dx;
+        this.angle += this.rotationSpeed;
+        if (this.y > H + 50) this.init();
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle * Math.PI / 180);
+        ctx.globalAlpha = 0.4;
+        ctx.fillStyle = this.color;
+
+        if (this.type === 'leaf') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.r, this.r * 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Draw Heart shape
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-this.r, -this.r, -this.r * 2, this.r / 2, 0, this.r * 2);
+          ctx.bezierCurveTo(this.r * 2, this.r / 2, this.r, -this.r, 0, 0);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    const items = [];
+    for (let i = 0; i < 20; i++) items.push(new Petal('leaf'));
+    for (let i = 0; i < 10; i++) items.push(new Petal('heart'));
+
+    /* A throwing frame would otherwise repeat silently every frame, so the loop
+       stops itself and reports the failure once. */
+    function loop() {
+      try {
+        ctx.clearRect(0, 0, W, H);
+        items.forEach(item => { item.update(); item.draw(); });
+      } catch (error) {
+        logError('petal animation frame (animation stopped)', error);
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    window.addEventListener('resize', () => {
+      runFeature('canvas resize', () => {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      });
+    });
+  });
+})();
 </script>
 </body>
 </html>
