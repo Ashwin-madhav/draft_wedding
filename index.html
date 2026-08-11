@@ -3,233 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ashwin & Vathchala — Wedding Invitation</title>
+<title>Ashwin &amp; Vathchala — Wedding Invitation</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --gold: #b8965a;
-    --gold-light: #d4af7a;
-    --gold-pale: #f0e0c0;
-    --deep-green: #0b2110;
-    --leaf-green: #2d5a27;
-    --sage-bg: #f2f7f2;
-    --text: #1a2e1a;
-    --muted: #4a634a;
-    --heart-color: #d44c4c;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: #d4ddd4;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'EB Garamond', serif;
-    padding: 40px 20px;
-    overflow-x: hidden;
-  }
-
-  #petal-canvas {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .envelope-wrap {
-    position: relative;
-    z-index: 1;
-    opacity: 0;
-    animation: cardReveal 1.4s cubic-bezier(0.22,1,0.36,1) 0.3s forwards;
-  }
-
-  @keyframes cardReveal {
-    from { opacity: 0; transform: translateY(40px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .card {
-    background: var(--sage-bg);
-    width: min(600px, 100%);
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-    border: 1px solid rgba(45, 90, 39, 0.1);
-  }
-
-  /* SIDE BANANA DECOR */
-  .banana-leaf-decor {
-    position: absolute;
-    top: 0; bottom: 0;
-    width: 80px;
-    opacity: 0.12;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .leaf-left { left: 0; }
-  .leaf-right { right: 0; transform: scaleX(-1); }
-
-  /* TOP BANNER & PARROTS */
-  .top-banner {
-    background: var(--deep-green);
-    padding: 45px 20px 35px;
-    text-align: center;
-    position: relative;
-    border-bottom: 3px solid var(--gold);
-  }
-
-  .parrot-frame {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    max-width: 300px;
-    margin: 0 auto;
-  }
-
-  .parrot-svg {
-    width: 55px;
-    height: 55px;
-    fill: var(--gold);
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    filter: drop-shadow(0 0 5px rgba(184,150,90,0.3));
-  }
-
-  .parrot-left { 
-    left: -10px; 
-    animation: parrotFloatL 4s ease-in-out infinite;
-  }
-  .parrot-right { 
-    right: -10px; 
-    transform: translateY(-50%) scaleX(-1);
-    animation: parrotFloatR 4s ease-in-out infinite;
-  }
-
-  @keyframes parrotFloatL {
-    0%, 100% { transform: translateY(-50%) rotate(0deg); }
-    50% { transform: translateY(-58%) rotate(-5deg); }
-  }
-  @keyframes parrotFloatR {
-    0%, 100% { transform: translateY(-50%) scaleX(-1) rotate(0deg); }
-    50% { transform: translateY(-58%) scaleX(-1) rotate(-5deg); }
-  }
-
-  .mandala-ring {
-    width: 85px; height: 85px;
-    position: relative;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(184, 150, 90, 0.3);
-    border-radius: 50%;
-  }
-  .mandala-ring svg {
-    position: absolute; inset: 0;
-    animation: spinSlow 30s linear infinite;
-  }
-  @keyframes spinSlow { to { transform: rotate(360deg); } }
-
-  .om-symbol { font-size: 32px; color: var(--gold); z-index: 2; }
-  .blessing-text { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--gold-pale); font-size: 15px; letter-spacing: 2px; margin-top: 15px; }
-
-  /* MAIN CONTENT */
-  .main-content { padding: 30px 50px 50px; text-align: center; position: relative; z-index: 2;}
-  .anim { opacity: 0; transform: translateY(20px); transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-
-  .names { font-family: 'Cormorant Garamond', serif; font-weight: 300; color: var(--deep-green); font-size: clamp(40px, 9vw, 68px); line-height: 1.1; margin: 20px 0; }
-  .names .ampersand { color: var(--gold); font-style: italic; font-size: 0.75em; display: block; }
-
-  .wedding-title { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 6px; color: var(--leaf-green); text-transform: uppercase; animation: floatTitle 5s ease-in-out infinite; }
-  @keyframes floatTitle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-
-  .lotus-divider { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 30px 0; }
-  .lotus-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-  .lotus-main { fill: var(--leaf-green); }
-
-  /* 2D BEATING HEART */
-  .beating-heart {
-    display: inline-block;
-    color: var(--heart-color);
-    font-size: 1.2em;
-    animation: heartPulse 1.5s ease-in-out infinite;
-    margin: 0 5px;
-  }
-  @keyframes heartPulse {
-    0%, 100% { transform: scale(1); opacity: 0.8; }
-    50% { transform: scale(1.3); opacity: 1; }
-  }
-
-  /* DETAILS BLOCK */
-  .details-block {
-    background: var(--deep-green);
-    margin: 40px -50px; padding: 45px 60px;
-    border-top: 1px solid var(--gold);
-    border-bottom: 1px solid var(--gold);
-    text-align: left;
-  }
-  .detail-row { position: relative; padding-left: 25px; margin-bottom: 35px; opacity: 0; transform: translateX(-30px); transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-  .detail-row::before { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 0; background: var(--gold); transition: height 1s ease, width 0.3s ease; }
-  .detail-row.visible { opacity: 1; transform: translateX(0); }
-  .detail-row.visible::before { height: 100%; }
-  .detail-row:hover { transform: translateX(8px); }
-  .detail-row:hover::before { width: 5px; }
-
-  .detail-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; display: block; }
-  .detail-value { font-family: 'Cormorant Garamond', serif; color: var(--gold-pale); font-size: 21px; font-weight: 300; }
-
-  /* COUNTDOWN */
-  #countdown { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(184, 150, 90, 0.15); padding-top: 30px; text-align: center; }
-  .count-box span { font-size: 30px; color: var(--gold-pale); display: block; line-height: 1; }
-  .count-box p { font-size: 9px; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-top: 8px; }
-
-  /* RSVP */
-  .rsvp-section { margin-top: 40px; }
-  .rsvp-card { border: 1px solid rgba(45, 90, 39, 0.2); padding: 25px; display: inline-block; background: #fff; position: relative; }
-  .phone-link { text-decoration: none; color: var(--deep-green); font-size: 24px; font-weight: 500; letter-spacing: 1px; display: block; margin-bottom: 15px; font-family: 'Cormorant Garamond', serif; }
-  .contact-btns { display: flex; gap: 15px; justify-content: center; }
-  .contact-btns a { text-decoration: none; color: var(--leaf-green); font-size: 10px; text-transform: uppercase; letter-spacing: 2px; border: 1px solid var(--leaf-green); padding: 8px 18px; transition: 0.3s; font-family: 'Cinzel', serif; }
-  .contact-btns a:hover { background: var(--leaf-green); color: white; }
-
-  .location-btn { display: inline-block; border: 1px solid var(--gold); padding: 12px 24px; color: var(--gold); text-decoration: none; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; margin-top: 15px; font-family: 'Cinzel', serif; transition: 0.4s; }
-  .location-btn:hover { background: var(--gold); color: var(--deep-green); letter-spacing: 5px; }
-
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <canvas id="petal-canvas"></canvas>
 
+<!-- Reusable SVG shapes, referenced with <use> wherever they appear -->
+<svg class="svg-defs" aria-hidden="true">
+  <symbol id="banana-leaf" viewBox="0 0 100 800">
+    <path d="M10 0 Q50 400 10 800 L0 800 L0 0 Z" fill="var(--leaf-green)" opacity="0.5"/>
+    <path d="M30 100 Q60 150 30 200 M30 300 Q70 350 30 400 M30 500 Q60 550 30 600" fill="none" stroke="currentColor" stroke-width="1"/>
+  </symbol>
+  <symbol id="parrot" viewBox="0 0 100 100">
+    <path d="M80 20 Q90 10 70 10 Q50 10 40 30 Q30 50 40 70 L30 90 L50 80 Q70 80 80 60 Z"/>
+    <circle cx="75" cy="25" r="3" fill="#0b2110"/>
+  </symbol>
+</svg>
+
 <div class="envelope-wrap">
   <div class="card">
-    
-    <!-- Banana Tree Background -->
-    <div class="banana-leaf-decor leaf-left">
-        <svg viewBox="0 0 100 800" fill="var(--leaf-green)"><path d="M10 0 Q50 400 10 800 L0 800 L0 0 Z" opacity="0.5"/><path d="M30 100 Q60 150 30 200 M30 300 Q70 350 30 400 M30 500 Q60 550 30 600" fill="none" stroke="currentColor" stroke-width="1"/></svg>
-    </div>
-    <div class="banana-leaf-decor leaf-right">
-        <svg viewBox="0 0 100 800" fill="var(--leaf-green)"><path d="M10 0 Q50 400 10 800 L0 800 L0 0 Z" opacity="0.5"/><path d="M30 100 Q60 150 30 200 M30 300 Q70 350 30 400 M30 500 Q60 550 30 600" fill="none" stroke="currentColor" stroke-width="1"/></svg>
-    </div>
 
-    <!-- Top banner with corrected Parrot positions -->
-    <!-- Top banner with Ganesha & Parrots -->
+    <!-- Banana Tree Background -->
+    <div class="banana-leaf-decor leaf-left"><svg viewBox="0 0 100 800"><use href="#banana-leaf"/></svg></div>
+    <div class="banana-leaf-decor leaf-right"><svg viewBox="0 0 100 800"><use href="#banana-leaf"/></svg></div>
+
+    <!-- Top banner with Ganesha &amp; Parrots -->
     <div class="top-banner">
-      <div class="parrot-frame">
-        <!-- Left Parrot -->
-        <svg class="parrot-svg parrot-left" viewBox="0 0 100 100">
-            <path d="M80 20 Q90 10 70 10 Q50 10 40 30 Q30 50 40 70 L30 90 L50 80 Q70 80 80 60 Z" />
-            <circle cx="75" cy="25" r="3" fill="#0b2110" />
-        </svg>
-        
-        <!-- Recreated Ganesha from your Image -->
-        <div class="ganesha-container">
+      <div class="parrot-frame center-flex">
+        <svg class="parrot-svg parrot-left" viewBox="0 0 100 100"><use href="#parrot"/></svg>
+
+        <div class="ganesha-container center-flex">
           <svg class="ganesha-svg" viewBox="0 0 100 100">
-            <!-- Decorative Side Elements from image -->
+            <!-- Decorative Side Elements -->
             <path class="ganesha-decor" d="M10 35 L10 65 M15 30 L15 70" />
             <path class="ganesha-decor" d="M90 35 L90 65 M85 30 L85 70" />
-            
+
             <!-- Ganesha Silhouette -->
             <path d="M50 15 C55 15 58 18 58 22 C58 25 55 28 50 28" /> <!-- Head/Crown -->
             <path d="M42 30 C35 30 30 35 30 45 C30 55 40 60 45 75 C47 82 40 85 35 85" /> <!-- Left Profile/Trunk -->
@@ -241,27 +52,23 @@
           </svg>
         </div>
 
-        <!-- Right Parrot -->
-        <svg class="parrot-svg parrot-right" viewBox="0 0 100 100">
-            <path d="M80 20 Q90 10 70 10 Q50 10 40 30 Q30 50 40 70 L30 90 L50 80 Q70 80 80 60 Z" />
-            <circle cx="75" cy="25" r="3" fill="#0b2110" />
-        </svg>
+        <svg class="parrot-svg parrot-right" viewBox="0 0 100 100"><use href="#parrot"/></svg>
       </div>
       <div class="blessing-text">With the blessings of God &amp; our families</div>
     </div>
 
     <div class="main-content">
-      <p class="invite-pretext anim" data-delay="400">Together with our families, we invite you to the wedding of</p>
+      <p class="invite-pretext reveal reveal-up anim" data-delay="400">Together with our families, we invite you to the wedding of</p>
 
-      <div class="names anim" data-delay="600">
+      <div class="names reveal reveal-up anim" data-delay="600">
         <span id="name1"></span>
         <span class="ampersand">&amp;</span>
         <span id="name2"></span>
       </div>
 
-      <div class="wedding-title anim" data-delay="1000">Wedding Ceremony</div>
+      <div class="wedding-title reveal reveal-up anim" data-delay="1000">Wedding Ceremony</div>
 
-      <div class="lotus-divider anim" data-delay="1200">
+      <div class="lotus-divider center-flex reveal reveal-up anim" data-delay="1200">
         <div class="lotus-line"></div>
         <svg height="30" width="30" viewBox="0 0 100 100" class="lotus-main">
             <path d="M50 10 Q60 40 90 50 Q60 60 50 90 Q40 60 10 50 Q40 40 50 10" />
@@ -269,28 +76,28 @@
         <div class="lotus-line"></div>
       </div>
 
-      <p class="invite-body anim" data-delay="1400">
+      <p class="invite-body reveal reveal-up anim" data-delay="1400">
         <span class="beating-heart">♥</span>Your presence and blessings <br>
         would make our special day<br>
         truly complete<span class="beating-heart">♥</span>
       </p>
 
       <div class="details-block">
-        <div class="detail-row" data-delay="1600">
+        <div class="detail-row reveal reveal-right" data-delay="1600">
           <span class="detail-label">The Date</span>
           <div class="detail-value">Sunday, 12<sup>th</sup> July 2026</div>
         </div>
-        
-        <div class="detail-row" data-delay="1800">
+
+        <div class="detail-row reveal reveal-right" data-delay="1800">
           <span class="detail-label">The Time</span>
           <div class="detail-value">10:30 AM onwards</div>
         </div>
-        
-        <div class="detail-row" data-delay="2000">
+
+        <div class="detail-row reveal reveal-right" data-delay="2000">
           <span class="detail-label">The Venue</span>
           <div class="detail-value">
             Sri Lakshmi Balaji Thirumana Mandapam
-            <small style="display:block; font-size:14px; opacity:0.7; margin-top:5px;">Madukkarai, Coimbatore</small>
+            <small class="detail-note">Madukkarai, Coimbatore</small>
           </div>
           <a href="https://maps.app.goo.gl/wRWfttmKGqMjPZiU8" target="_blank" class="location-btn">View Location</a>
         </div>
@@ -303,144 +110,25 @@
         </div>
       </div>
 
-      <div class="rsvp-section anim" data-delay="2200">
-        <div class="detail-label" style="color:var(--leaf-green); margin-bottom:15px;">Join the Celebration</div>
+      <div class="rsvp-section reveal reveal-up anim" data-delay="2200">
+        <div class="detail-label detail-label-green">Join the Celebration</div>
         <div class="rsvp-card">
             <a href="tel:+919043891097" class="phone-link">Connect with us</a>
-            <div class="contact-btns">
+            <div class="contact-btns center-flex">
                 <a href="tel:+919043891097">Call</a>
                 <a href="https://wa.me/919043891097">WhatsApp</a>
             </div>
         </div>
-        <div class="detail-label" style="color:var(--leaf-green); margin-top:30px; font-size: 11px;">With best compliments: Anuja and Mythili</div>
+        <div class="detail-label detail-label-green compliments">With best compliments: Anuja and Mythili</div>
       </div>
     </div>
 
-    <div style="background:var(--deep-green); padding:20px; text-align:center; color:var(--gold);">
-        <small style="letter-spacing:8px; opacity:0.6;">✧ ✧ ✧</small>
+    <div class="card-footer">
+        <small>✧ ✧ ✧</small>
     </div>
   </div>
 </div>
 
-<script>
-/* ─── 1. SEQUENTIAL REVEAL ─── */
-document.querySelectorAll('.anim').forEach(el => {
-  setTimeout(() => {
-    el.style.opacity = '1';
-    el.style.transform = 'translateY(0)';
-  }, el.dataset.delay);
-});
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if(entry.isIntersecting) {
-            setTimeout(() => {
-                entry.target.classList.add('visible');
-            }, entry.target.dataset.delay - 1400);
-        }
-    });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.detail-row').forEach(row => observer.observe(row));
-
-/* ─── 2. NAME TYPING ─── */
-function typeLetters(elId, text, baseDelay) {
-  const el = document.getElementById(elId);
-  text.split('').forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.textContent = ch === ' ' ? '\u00A0' : ch;
-    s.style.opacity = '0';
-    s.style.display = 'inline-block';
-    s.style.transform = 'translateY(10px)';
-    s.style.transition = 'all 0.4s ease';
-    el.appendChild(s);
-    setTimeout(() => { 
-        s.style.opacity = '1'; 
-        s.style.transform = 'translateY(0)';
-    }, baseDelay + i * 80);
-  });
-}
-typeLetters('name1', 'Ashwin', 800);
-typeLetters('name2', 'Vathchala', 1200);
-
-/* ─── 3. COUNTDOWN ─── */
-const weddingDate = new Date("July 12, 2026 10:30:00").getTime();
-function updateTimer() {
-    const now = new Date().getTime();
-    const dist = weddingDate - now;
-    if (dist < 0) return;
-    document.getElementById("days").innerText = Math.floor(dist / 86400000).toString().padStart(2, '0');
-    document.getElementById("hours").innerText = Math.floor((dist % 86400000) / 3600000).toString().padStart(2, '0');
-    document.getElementById("minutes").innerText = Math.floor((dist % 3600000) / 60000).toString().padStart(2, '0');
-    document.getElementById("seconds").innerText = Math.floor((dist % 60000) / 1000).toString().padStart(2, '0');
-}
-setInterval(updateTimer, 1000);
-updateTimer();
-
-/* ─── 4. FLOATING LEAVES & HEARTS (CANVAS) ─── */
-const canvas = document.getElementById('petal-canvas');
-const ctx = canvas.getContext('2d');
-let W = canvas.width = window.innerWidth;
-let H = canvas.height = window.innerHeight;
-
-const leafColors = ['#4a634a', '#2d5a27', '#a3bfa3', '#b8965a'];
-const heartColors = ['rgba(212, 76, 76, 0.2)', 'rgba(184, 150, 90, 0.2)'];
-
-class Element {
-  constructor(type) {
-    this.type = type; // 'leaf' or 'heart'
-    this.init();
-  }
-  init() {
-    this.x = Math.random() * W;
-    this.y = -50;
-    this.r = this.type === 'leaf' ? (2 + Math.random() * 4) : (3 + Math.random() * 3);
-    this.dy = 0.6 + Math.random() * 1.2;
-    this.dx = (Math.random() - 0.5) * 1.5;
-    this.color = this.type === 'leaf' ? leafColors[Math.floor(Math.random() * leafColors.length)] : heartColors[Math.floor(Math.random() * heartColors.length)];
-    this.angle = Math.random() * 360;
-    this.rotationSpeed = (Math.random() - 0.5) * 2;
-  }
-  update() {
-    this.y += this.dy;
-    this.x += this.dx;
-    this.angle += this.rotationSpeed;
-    if (this.y > H + 50) this.init();
-  }
-  draw() {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.rotate(this.angle * Math.PI / 180);
-    ctx.globalAlpha = 0.4;
-    ctx.fillStyle = this.color;
-    
-    if (this.type === 'leaf') {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, this.r, this.r * 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Draw Heart shape
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-this.r, -this.r, -this.r * 2, this.r / 2, 0, this.r * 2);
-      ctx.bezierCurveTo(this.r * 2, this.r / 2, this.r, -this.r, 0, 0);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-}
-
-const items = [];
-for(let i=0; i<20; i++) items.push(new Element('leaf'));
-for(let i=0; i<10; i++) items.push(new Element('heart'));
-
-function loop() {
-  ctx.clearRect(0,0,W,H);
-  items.forEach(item => { item.update(); item.draw(); });
-  requestAnimationFrame(loop);
-}
-loop();
-window.onresize = () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; };
-</script>
+<script src="app.js"></script>
 </body>
 </html>

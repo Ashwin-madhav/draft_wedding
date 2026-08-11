@@ -1,53 +1,265 @@
-/* GANESHA STYLES */
-  .ganesha-container {
-    width: 100px;
-    height: 110px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto;
-    z-index: 2;
-  }
+:root {
+  --gold-rgb: 184, 150, 90;
+  --leaf-green-rgb: 45, 90, 39;
+  --gold: rgb(var(--gold-rgb));
+  --gold-light: #d4af7a;
+  --gold-pale: #f0e0c0;
+  --deep-green: #0b2110;
+  --leaf-green: rgb(var(--leaf-green-rgb));
+  --sage-bg: #f2f7f2;
+  --text: #1a2e1a;
+  --muted: #4a634a;
+  --heart-color: #d44c4c;
 
-  .ganesha-svg {
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: var(--gold);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 0 8px rgba(184,150,90,0.4));
-    animation: ganeshaGlow 4s ease-in-out infinite alternate;
-  }
+  --font-body: 'EB Garamond', serif;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-accent: 'Cinzel', serif;
 
-  /* Decorative side lines from the image */
-  .ganesha-decor {
-    stroke: var(--gold);
-    stroke-width: 1;
-    opacity: 0.6;
-  }
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  @keyframes ganeshaGlow {
-    from { filter: drop-shadow(0 0 2px rgba(184,150,90,0.2)); transform: scale(1); }
-    to { filter: drop-shadow(0 0 15px rgba(184,150,90,0.8)); transform: scale(1.02); }
-  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* Shimmer sweep effect on Ganesha */
-  .ganesha-container::after {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
-    transform: skewX(-25deg);
-    animation: shimmerGanesha 6s infinite;
-  }
+body {
+  background: #d4ddd4;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  padding: 40px 20px;
+  overflow-x: hidden;
+}
 
-  @keyframes shimmerGanesha {
-    0% { left: -100%; }
-    20% { left: 200%; }
-    100% { left: 200%; }
-  }
+/* Shared centering helper for flex containers */
+.center-flex { display: flex; align-items: center; justify-content: center; }
+
+/* Shared reveal utility: elements start hidden and animate in when
+   given the .visible class (either on a timer or on scroll). */
+.reveal { opacity: 0; transition: all 0.8s var(--ease-out-soft); }
+.reveal-up { transform: translateY(20px); }
+.reveal-right { transform: translateX(-30px); }
+.reveal.visible { opacity: 1; transform: translate(0, 0); }
+
+#petal-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.envelope-wrap {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  animation: cardReveal 1.4s var(--ease-out-soft) 0.3s forwards;
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: var(--sage-bg);
+  width: min(600px, 100%);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  border: 1px solid rgba(var(--leaf-green-rgb), 0.1);
+}
+
+/* SIDE BANANA DECOR */
+.banana-leaf-decor {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 80px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 1;
+}
+.leaf-left { left: 0; }
+.leaf-right { right: 0; transform: scaleX(-1); }
+
+/* TOP BANNER & PARROTS */
+.top-banner {
+  background: var(--deep-green);
+  padding: 45px 20px 35px;
+  text-align: center;
+  position: relative;
+  border-bottom: 3px solid var(--gold);
+}
+
+.parrot-frame {
+  position: relative;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.parrot-svg {
+  width: 55px;
+  height: 55px;
+  fill: var(--gold);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 0 5px rgba(var(--gold-rgb), 0.3));
+}
+
+.parrot-left {
+  left: -10px;
+  animation: parrotFloatL 4s ease-in-out infinite;
+}
+.parrot-right {
+  right: -10px;
+  transform: translateY(-50%) scaleX(-1);
+  animation: parrotFloatR 4s ease-in-out infinite;
+}
+
+@keyframes parrotFloatL {
+  0%, 100% { transform: translateY(-50%) rotate(0deg); }
+  50% { transform: translateY(-58%) rotate(-5deg); }
+}
+@keyframes parrotFloatR {
+  0%, 100% { transform: translateY(-50%) scaleX(-1) rotate(0deg); }
+  50% { transform: translateY(-58%) scaleX(-1) rotate(-5deg); }
+}
+
+.mandala-ring {
+  width: 85px; height: 85px;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
+  border-radius: 50%;
+}
+.mandala-ring svg {
+  position: absolute; inset: 0;
+  animation: spinSlow 30s linear infinite;
+}
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+
+.om-symbol { font-size: 32px; color: var(--gold); z-index: 2; }
+.blessing-text { font-family: var(--font-display); font-style: italic; color: var(--gold-pale); font-size: 15px; letter-spacing: 2px; margin-top: 15px; }
+
+/* GANESHA */
+.ganesha-container {
+  width: 100px;
+  height: 110px;
+  position: relative;
+  margin: 0 auto;
+  z-index: 2;
+}
+
+.ganesha-svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px rgba(var(--gold-rgb), 0.4));
+  animation: ganeshaGlow 4s ease-in-out infinite alternate;
+}
+
+.ganesha-decor {
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+@keyframes ganeshaGlow {
+  from { filter: drop-shadow(0 0 2px rgba(var(--gold-rgb), 0.2)); transform: scale(1); }
+  to { filter: drop-shadow(0 0 15px rgba(var(--gold-rgb), 0.8)); transform: scale(1.02); }
+}
+
+/* Shimmer sweep effect on Ganesha */
+.ganesha-container::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-25deg);
+  animation: shimmerGanesha 6s infinite;
+}
+
+@keyframes shimmerGanesha {
+  0% { left: -100%; }
+  20% { left: 200%; }
+  100% { left: 200%; }
+}
+
+/* MAIN CONTENT */
+.main-content { padding: 30px 50px 50px; text-align: center; position: relative; z-index: 2; }
+
+.names { font-family: var(--font-display); font-weight: 300; color: var(--deep-green); font-size: clamp(40px, 9vw, 68px); line-height: 1.1; margin: 20px 0; }
+.names .ampersand { color: var(--gold); font-style: italic; font-size: 0.75em; display: block; }
+
+/* Letters injected by typeLetters(), revealed with the shared .visible class */
+.letter { display: inline-block; opacity: 0; transform: translateY(10px); transition: all 0.4s ease; }
+.letter.visible { opacity: 1; transform: translateY(0); }
+
+.wedding-title { font-family: var(--font-accent); font-size: 12px; letter-spacing: 6px; color: var(--leaf-green); text-transform: uppercase; animation: floatTitle 5s ease-in-out infinite; }
+@keyframes floatTitle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+.lotus-divider { gap: 15px; margin: 30px 0; }
+.lotus-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.lotus-main { fill: var(--leaf-green); }
+
+/* 2D BEATING HEART */
+.beating-heart {
+  display: inline-block;
+  color: var(--heart-color);
+  font-size: 1.2em;
+  animation: heartPulse 1.5s ease-in-out infinite;
+  margin: 0 5px;
+}
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+/* DETAILS BLOCK */
+.details-block {
+  background: var(--deep-green);
+  margin: 40px -50px; padding: 45px 60px;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  text-align: left;
+}
+.detail-row { position: relative; padding-left: 25px; margin-bottom: 35px; transition: all 0.7s var(--ease-out-soft); }
+.detail-row::before { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 0; background: var(--gold); transition: height 1s ease, width 0.3s ease; }
+.detail-row.visible::before { height: 100%; }
+.detail-row:hover { transform: translateX(8px); }
+.detail-row:hover::before { width: 5px; }
+
+.detail-label { font-family: var(--font-accent); font-size: 10px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; display: block; }
+.detail-label-green { color: var(--leaf-green); }
+.detail-value { font-family: var(--font-display); color: var(--gold-pale); font-size: 21px; font-weight: 300; }
+.detail-note { display: block; font-size: 14px; opacity: 0.7; margin-top: 5px; }
+
+/* COUNTDOWN */
+#countdown { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(var(--gold-rgb), 0.15); padding-top: 30px; text-align: center; }
+.count-box span { font-size: 30px; color: var(--gold-pale); display: block; line-height: 1; }
+.count-box p { font-size: 9px; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-top: 8px; }
+
+/* RSVP */
+.rsvp-section { margin-top: 40px; }
+.rsvp-card { border: 1px solid rgba(var(--leaf-green-rgb), 0.2); padding: 25px; display: inline-block; background: #fff; position: relative; }
+.phone-link { text-decoration: none; color: var(--deep-green); font-size: 24px; font-weight: 500; letter-spacing: 1px; display: block; margin-bottom: 15px; font-family: var(--font-display); }
+.contact-btns { gap: 15px; }
+.contact-btns a { text-decoration: none; color: var(--leaf-green); font-size: 10px; text-transform: uppercase; letter-spacing: 2px; border: 1px solid var(--leaf-green); padding: 8px 18px; transition: 0.3s; font-family: var(--font-accent); }
+.contact-btns a:hover { background: var(--leaf-green); color: white; }
+
+.compliments { margin-top: 30px; font-size: 11px; }
+
+.location-btn { display: inline-block; border: 1px solid var(--gold); padding: 12px 24px; color: var(--gold); text-decoration: none; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; margin-top: 15px; font-family: var(--font-accent); transition: 0.4s; }
+.location-btn:hover { background: var(--gold); color: var(--deep-green); letter-spacing: 5px; }
+
+.card-footer { background: var(--deep-green); padding: 20px; text-align: center; color: var(--gold); }
+.card-footer small { letter-spacing: 8px; opacity: 0.6; }
